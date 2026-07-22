@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>OLB Digital - Gestão de Curral</title>
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%231b5e20'/%3E%3Ccircle cx='32' cy='32' r='27' fill='none' stroke='%23f1f5f9' stroke-width='2'/%3E%3Cpath d='M13 26C12 15 21 9 24 17c1.5 4-1 9-6 10' stroke='%23f1f5f9' stroke-width='2.8' stroke-linecap='round' fill='none'/%3E%3Cpath d='M51 26C52 15 43 9 40 17c-1.5 4 1 9 6 10' stroke='%23f1f5f9' stroke-width='2.8' stroke-linecap='round' fill='none'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='monospace' font-weight='700' font-size='13' letter-spacing='-0.5' fill='%23f1f5f9'%3EOLB%3C/text%3E%3C/svg%3E">
+    <style>
+        :root {
+            --bg-base: #0f1715;
+            --card-bg: rgba(22, 36, 29, 0.85);
+            --card-bg-solid: #16241d;
+            --border: rgba(241, 245, 249, 0.09);
+            --accent: #2e7d32;
+            --accent-light: #4caf50;
+            --accent-dim: rgba(46, 125, 50, 0.18);
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #8fa39a;
+            --danger: #c0392b;
+            --warning: #d35400;
+            --radius: 10px;
+            --sidebar-w: 250px;
+            --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-tag: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            font-family: var(--font-ui);
+            color: var(--text-primary);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        .bg-scene {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background:
+                linear-gradient(180deg, rgba(15, 23, 21, 0.55) 0%, rgba(15, 23, 21, 0.86) 55%, rgba(15, 23, 21, 0.97) 100%),
+                radial-gradient(ellipse 70% 40% at 50% 18%, rgba(255, 159, 90, 0.35), transparent 65%),
+                linear-gradient(180deg, #3a2a1e 0%, #4b3423 12%, #2a3b2c 38%, #16261d 62%, #0f1715 100%);
+            background-color: var(--bg-base);
+        }
+
+        .bg-scene::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 34%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="120" viewBox="0 0 400 120"><g stroke="%230a100d" stroke-width="6" opacity="0.55"><line x1="10" y1="115" x2="10" y2="35"/><line x1="70" y1="115" x2="70" y2="35"/><line x1="130" y1="115" x2="130" y2="35"/><line x1="190" y1="115" x2="190" y2="35"/><line x1="250" y1="115" x2="250" y2="35"/><line x1="310" y1="115" x2="310" y2="35"/><line x1="370" y1="115" x2="370" y2="35"/><line x1="0" y1="55" x2="400" y2="50"/><line x1="0" y1="85" x2="400" y2="80"/></g></svg>');
+            background-repeat: repeat-x;
+            background-position: bottom;
+            background-size: 400px 120px;
+            opacity: 0.9;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            background: rgba(12, 18, 16, 0.92);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            transform: translateX(0);
+            transition: transform .25s ease;
+            z-index: 40;
+            backdrop-filter: blur(6px);
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+            padding: 1.35rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-mark {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 28%, #3d8b41, #1b5e20);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #f1f5f9;
+            box-shadow: 0 0 0 1px rgba(241, 245, 249, 0.18), inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+
+        .brand-mark img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .brand-mark svg {
+            width: 72%;
+            height: 72%;
+        }
+
+        .brand-text .brand-title {
+            font-size: .98rem;
+            font-weight: 600;
+            letter-spacing: .01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+        }
+
+        .brand-text .brand-sub {
+            font-size: .68rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+
+        .nav-list {
+            list-style: none;
+            padding: .85rem .6rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: .2rem;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            padding: .65rem .75rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: .87rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background .15s, color .15s;
+        }
+
+        .nav-item svg {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+            opacity: .85;
+        }
+
+        .nav-item:hover {
+            background: rgba(241, 245, 249, 0.05);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: var(--accent-dim);
+            color: var(--text-primary);
+            border-color: rgba(46, 125, 50, 0.35);
+        }
+
+        .nav-item.active svg {
+            opacity: 1;
+        }
+
+        .sidebar-foot {
+            padding: 1rem 1.25rem;
+            border-top: 1px solid var(--border);
+            font-size: .68rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-foot button {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: .66rem;
+            padding: .3rem .55rem;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .sidebar-foot button:hover {
+            color: var(--text-primary);
+            border-color: var(--accent-light);
+        }
+
+        .topbar {
+            display: none;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            align-items: center;
+            gap: .85rem;
+            padding: .85rem 1.1rem;
+            background: rgba(12, 18, 16, 0.94);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(6px);
+        }
+
+        .hamburger {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(241, 245, 249, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .hamburger svg {
+            width: 19px;
+            height: 19px;
+            color: var(--text-primary);
+        }
+
+        .topbar-title {
+            font-size: .95rem;
+            font-weight: 600;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 35;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        main {
+            flex: 1;
+            margin-left: var(--sidebar-w);
+            padding: 2rem 2.4rem 3rem;
+            max-width: 980px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn .25s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-header {
+            margin-bottom: 1.4rem;
+        }
+
+        .page-header h1 {
+            font-size: 1.4rem;
+            font-weight: 650;
+            letter-spacing: -.01em;
+        }
+
+        .page-header p {
+            color: var(--text-muted);
+            font-size: .85rem;
+            margin-top: .2rem;
+        }
+
+        .summary-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: .9rem;
+            margin-bottom: 1.6rem;
+        }
+
+        .summary-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.1rem 1.2rem;
+        }
+
+        .summary-card .label {
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--text-muted);
+        }
+
+        .summary-card .value {
+            font-family: var(--font-tag);
+            font-size: 1.45rem;
+            font-weight: 600;
+            margin-top: .35rem;
+            color: var(--text-primary);
+        }
+
+        .summary-card .value small {
+            font-size: .85rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .form-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.4rem 1.5rem;
+            margin-bottom: 1.3rem;
+        }
+
+        .form-card h2 {
+            font-size: .92rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: .9rem;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: .4rem;
+        }
+
+        .field label {
+            font-size: .75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            background: rgba(15, 23, 21, 0.7);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: .62rem .75rem;
+            color: var(--text-primary);
+            font-size: .87rem;
+            font-family: var(--font-ui);
+            outline: none;
+            transition: border-color .15s;
+        }
+
+        .field input[data-tag="true"] {
+            font-family: var(--font-tag);
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: var(--accent-light);
+        }
+
+        .field input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .field-hint {
+            font-size: .68rem;
+            color: var(--text-muted);
+        }
+
+        .form-actions {
+            margin-top: 1.15rem;
+            display: flex;
+            gap: .7rem;
+            align-items: center;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 7px;
+            padding: .68rem 1.3rem;
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s, opacity .15s;
+            font-family: var(--font-ui);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-light);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .btn-ghost:hover {
+            color: var(--text-primary);
+            border-color: var(--accent-light);
+        }
+
+        .btn-sm {
+            padding: .4rem .7rem;
+            font-size: .72rem;
+        }
+
+        .history-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: .9rem 1.2rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .history-toggle .htitle {
+            font-size: .85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .history-toggle .count-badge {
+            background: var(--accent-dim);
+            color: var(--accent-light);
+            font-family: var(--font-tag);
+            font-size: .7rem;
+            padding: .15rem .5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(46, 125, 50, .35);
+        }
+
+        .chev {
+            width: 16px;
+            height: 16px;
+            transition: transform .2s;
+            color: var(--text-muted);
+        }
+
+        .history-toggle.open .chev {
+            transform: rotate(180deg);
+        }
+
+        .history-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height .3s ease;
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+        }
+
+        .history-panel.open {
+            max-height: 2000px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            background: rgba(15, 23, 21, 0.55);
+            border-radius: 0 0 var(--radius) var(--radius);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .82rem;
+        }
+
+        thead th {
+            text-align: left;
+            padding: .7rem .9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: .68rem;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: .65rem .9rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        tbody td.tag {
+            font-family: var(--font-tag);
+            color: var(--text-primary);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: rgba(241, 245, 249, 0.03);
+        }
+
+        .empty-row td {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 1.4rem;
+        }
+
+        .del-btn,
+        .print-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 4px;
+        }
+
+        .del-btn:hover {
+            color: #fff;
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .print-btn:hover {
+            color: #fff;
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .del-btn svg,
+        .print-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        #toast-wrap {
+            position: fixed;
+            bottom: 1.2rem;
+            right: 1.2rem;
+            z-index: 80;
+            display: flex;
+            flex-direction: column;
+            gap: .5rem;
+        }
+
+        .toast {
+            background: var(--card-bg-solid);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            padding: .75rem 1rem;
+            border-radius: 8px;
+            font-size: .83rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            animation: toastIn .2s ease;
+            max-width: 280px;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .config-row {
+            display: flex;
+            gap: .7rem;
+            flex-wrap: wrap;
+        }
+
+        .history-search {
+            position: relative;
+            padding: .9rem 1rem .1rem;
+        }
+
+        .history-search svg {
+            position: absolute;
+            left: 1.55rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 15px;
+            height: 15px;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .history-search input {
+            width: 100%;
+            background: rgba(15, 23, 21, 0.7);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: .55rem .75rem .55rem 2.4rem;
+            color: var(--text-primary);
+            font-size: .83rem;
+            font-family: var(--font-ui);
+            outline: none;
+            transition: border-color .15s;
+        }
+
+        .history-search input:focus {
+            border-color: var(--accent-light);
+        }
+
+        .history-search input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* ESTILOS DO PERFIL E LOGO */
+        .logo-preview-box {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 2px dashed var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: rgba(15, 23, 21, 0.8);
+            margin-bottom: .8rem;
+            position: relative;
+        }
+
+        .logo-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-header-card {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.4rem;
+            margin-bottom: 1.4rem;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--accent-dim);
+            border: 2px solid var(--accent-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #auth-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.2rem;
+            background: rgba(15, 23, 21, 0.55);
+            backdrop-filter: blur(3px);
+        }
+
+        #auth-screen.hidden {
+            display: none;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 340px;
+            background: var(--card-bg-solid);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.8rem 1.6rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .auth-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .6rem;
+            margin-bottom: 1.4rem;
+        }
+
+        .auth-brand .brand-mark {
+            width: 46px;
+            height: 46px;
+            font-size: .95rem;
+        }
+
+        .auth-brand h1 {
+            font-size: 1.05rem;
+            font-weight: 650;
+        }
+
+        .auth-brand p {
+            font-size: .76rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .auth-card .field {
+            margin-bottom: .85rem;
+        }
+
+        .auth-check {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            font-size: .78rem;
+            color: var(--text-secondary);
+            margin: .9rem 0 1.1rem;
+        }
+
+        .auth-check input {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--accent);
+        }
+
+        .auth-error {
+            display: none;
+            font-size: .78rem;
+            color: #ff8a80;
+            background: rgba(192, 57, 43, 0.14);
+            border: 1px solid rgba(192, 57, 43, 0.35);
+            padding: .55rem .7rem;
+            border-radius: 7px;
+            margin-bottom: .9rem;
+        }
+
+        .auth-error.show {
+            display: block;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 20px;
+            border-left: 2px solid var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .timeline-item .t-date {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .timeline-item .t-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .timeline-item .t-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* --- ÁREA DE IMPRESSÃO --- */
+        #print-area {
+            display: none;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #print-area,
+            #print-area * {
+                visibility: visible;
+            }
+
+            #print-area {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                color: #000;
+                background: #fff;
+                padding: 25px;
+                font-family: Arial, sans-serif;
+            }
+
+            .print-header-flex {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                border-bottom: 2px solid #000;
+                padding-bottom: 12px;
+                margin-bottom: 20px;
+            }
+
+            .print-header-text {
+                text-align: left;
+            }
+
+            .print-header-text h1 {
+                font-size: 20px;
+                margin-bottom: 4px;
+            }
+
+            .print-header-text p {
+                font-size: 12px;
+                color: #444;
+                margin-top: 2px;
+            }
+
+            .print-logo-box {
+                width: 75px;
+                height: 75px;
+                border-radius: 50%;
+                overflow: hidden;
+            }
+
+            .print-logo-box img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .print-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+                margin-bottom: 18px;
+            }
+
+            .print-box {
+                border: 1px solid #ccc;
+                padding: 10px;
+                border-radius: 4px;
+            }
+
+            .print-box strong {
+                font-size: 12px;
+                display: block;
+                margin-bottom: 3px;
+                color: #333;
+            }
+
+            .print-box p {
+                font-size: 13px;
+                margin: 0;
+            }
+
+            .print-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 15px;
+            }
+
+            .print-table th,
+            .print-table td {
+                border: 1px solid #000;
+                padding: 8px;
+                text-align: left;
+                font-size: 12px;
+            }
+
+            .print-table th {
+                background: #f0f0f0;
+            }
+
+            .print-signatures {
+                display: flex;
+                justify-content: space-between;
+                margin-top: 50px;
+            }
+
+            .print-sig-line {
+                width: 45%;
+                border-top: 1px solid #000;
+                text-align: center;
+                font-size: 12px;
+                padding-top: 5px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .topbar {
+                display: flex;
+            }
+
+            main {
+                margin-left: 0;
+                padding: 1.3rem 1.1rem 2.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="auth-screen">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="brand-mark" id="auth-brand-mark"><svg viewBox="0 0 64 64" fill="none">
+                        <circle cx="32" cy="32" r="27" stroke="currentColor" stroke-width="2" opacity="0.9" />
+                        <circle cx="32" cy="32" r="21" stroke="currentColor" stroke-width="1" opacity="0.35" />
+                        <path d="M13 26C12 15 21 9 24 17c1.5 4-1 9-6 10" stroke="currentColor" stroke-width="2.6"
+                            stroke-linecap="round" />
+                        <path d="M51 26C52 15 43 9 40 17c-1.5 4 1 9 6 10" stroke="currentColor" stroke-width="2.6"
+                            stroke-linecap="round" />
+                        <text x="32" y="39" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace"
+                            font-weight="700" font-size="13" letter-spacing="-0.5" fill="currentColor">OLB</text>
+                    </svg></div>
+                <h1 id="auth-title">Entrar</h1>
+                <p id="auth-sub">Acesso restrito ao OLB Digital.</p>
+            </div>
+
+            <div class="auth-error" id="auth-error"></div>
+
+            <form id="form-login">
+                <div class="field"><label for="login-user">Usuário</label><input type="text" id="login-user"
+                        autocomplete="username" required></div>
+                <div class="field"><label for="login-pass">Senha</label><input type="password" id="login-pass"
+                        autocomplete="current-password" required></div>
+                <label class="auth-check"><input type="checkbox" id="login-remember" checked> Manter conectado neste
+                    aparelho por 12h</label>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="bg-scene"></div>
+
+    <div class="app">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-mark" id="sidebar-logo-mark"><svg viewBox="0 0 64 64" fill="none">
+                        <circle cx="32" cy="32" r="27" stroke="currentColor" stroke-width="2" opacity="0.9" />
+                        <circle cx="32" cy="32" r="21" stroke="currentColor" stroke-width="1" opacity="0.35" />
+                        <path d="M13 26C12 15 21 9 24 17c1.5 4-1 9-6 10" stroke="currentColor" stroke-width="2.6"
+                            stroke-linecap="round" />
+                        <path d="M51 26C52 15 43 9 40 17c-1.5 4 1 9 6 10" stroke="currentColor" stroke-width="2.6"
+                            stroke-linecap="round" />
+                        <text x="32" y="39" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace"
+                            font-weight="700" font-size="13" letter-spacing="-0.5" fill="currentColor">OLB</text>
+                    </svg></div>
+                <div class="brand-text">
+                    <div class="brand-title" id="sidebar-farm-title">OLB Digital</div>
+                    <div class="brand-sub">Gestão de Curral</div>
+                </div>
+            </div>
+            <ul class="nav-list" id="navList">
+                <li class="nav-item active" data-page="dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="3" width="7" height="7" />
+                        <rect x="14" y="3" width="7" height="7" />
+                        <rect x="14" y="14" width="7" height="7" />
+                        <rect x="3" y="14" width="7" height="7" />
+                    </svg>
+                    Visão Geral
+                </li>
+                <li class="nav-item" data-page="perfil">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    Perfil &amp; Marca
+                </li>
+                <li class="nav-item" data-page="estoque">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    Estoque de Animais
+                </li>
+                <li class="nav-item" data-page="reproducao">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path
+                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.78-8.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                    Reprodução
+                </li>
+                <li class="nav-item" data-page="transferencia">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                    Nota de Transferência
+                </li>
+                <li class="nav-item" data-page="pesagem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M12 3v4M5 21h14M6 21l1.5-9h9L18 21M12 7a2 2 0 100-4 2 2 0 000 4z" />
+                    </svg>
+                    Pesagem
+                </li>
+                <li class="nav-item" data-page="nascimentos">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M6 21c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+                    </svg>
+                    Nascimentos
+                </li>
+                <li class="nav-item" data-page="sanidade">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
+                    </svg>
+                    Sanidade
+                </li>
+                <li class="nav-item" data-page="manejo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M17 3l4 4-4 4M21 7H9M7 21l-4-4 4-4M3 17h12" />
+                    </svg>
+                    Manejo
+                </li>
+                <li class="nav-item" data-page="config">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                            d="M19.4 15a1.7 1.7 0 00.33 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.33 1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1-1.55 1.7 1.7 0 00-1.87.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00.33-1.87 1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09a1.7 1.7 0 001.55-1 1.7 1.7 0 00-.33-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.87.33H9a1.7 1.7 0 001-1.55V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.55 1.7 1.7 0 001.87-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.33 1.87V9a1.7 1.7 0 001.55 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.55 1z" />
+                    </svg>
+                    Dados &amp; Backup
+                </li>
+            </ul>
+            <div class="sidebar-foot">
+                <span>v1.5.0 · offline</span>
+                <button id="btn-logout">Sair</button>
+            </div>
+        </aside>
+
+        <div class="overlay" id="overlay"></div>
+
+        <div style="flex:1;min-width:0;">
+            <div class="topbar">
+                <button class="hamburger" id="hamburger" aria-label="Abrir menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg>
+                </button>
+                <div class="topbar-title" id="topbarTitle">Visão Geral</div>
+            </div>
+
+            <main>
+                <!-- ===================== DASHBOARD ===================== -->
+                <section class="page active" id="page-dashboard">
+                    <div class="page-header">
+                        <h1>Visão Geral do Rebanho</h1>
+                        <p>Métricas consolidadas em tempo real do sistema.</p>
+                    </div>
+                    <div class="summary-row">
+                        <div class="summary-card">
+                            <div class="label">Estoque Ativo</div>
+                            <div class="value" id="dash-rebanho">0</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Peso Médio Geral</div>
+                            <div class="value" id="dash-media-peso">0 <small>kg</small></div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">GMD Médio</div>
+                            <div class="value" id="dash-gmd-medio" style="color:var(--accent-light);">0.00
+                                <small>kg/dia</small></div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Sem Pesagem (>30d)</div>
+                            <div class="value" id="dash-sem-peso" style="color:var(--warning)">0</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Nascimentos (Mês)</div>
+                            <div class="value" id="dash-nasc-mes">0</div>
+                        </div>
+                    </div>
+                    <div class="form-card">
+                        <h2>Atividades Recentes</h2>
+                        <div id="dash-timeline">Nenhuma atividade registrada ainda.</div>
+                    </div>
+                </section>
+
+                <!-- ===================== PERFIL DA FAZENDA / MARCA ===================== -->
+                <section class="page" id="page-perfil">
+                    <div class="page-header">
+                        <h1>Perfil da Fazenda &amp; Logomarca</h1>
+                        <p>Personalize os dados da sua propriedade e adicione o logotipo da marca.</p>
+                    </div>
+
+                    <div class="profile-header-card">
+                        <div class="profile-avatar" id="pf-card-avatar">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                style="width:40px;height:40px;color:var(--text-muted);">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 id="pf-card-name" style="font-size:1.15rem;font-weight:650;">Fazenda Não Cadastrada</h2>
+                            <p id="pf-card-owner" style="font-size:.83rem;color:var(--text-muted);margin-top:2px;">
+                                Proprietário: —</p>
+                            <p id="pf-card-loc" style="font-size:.78rem;color:var(--accent-light);margin-top:4px;">
+                                Localização: —</p>
+                        </div>
+                    </div>
+
+                    <div class="form-card">
+                        <h2>Logotipo da Marca</h2>
+                        <div style="display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;">
+                            <div class="logo-preview-box" id="logo-preview">
+                                <span style="font-size:.72rem;color:var(--text-muted);text-align:center;">Sem
+                                    Logo</span>
+                            </div>
+                            <div>
+                                <input type="file" id="input-logo" accept="image/*" style="display:none;">
+                                <button type="button" class="btn btn-ghost"
+                                    onclick="document.getElementById('input-logo').click()">Selecionar Imagem da
+                                    Marca</button>
+                                <button type="button" class="btn btn-ghost btn-sm" id="btn-remove-logo"
+                                    style="color:var(--danger);margin-left:6px;display:none;">Remover Logo</button>
+                                <p class="field-hint" style="margin-top:.6rem;">Recomendado: imagem quadrada (PNG ou
+                                    JPG) de até 2MB.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-card">
+                        <h2>Dados Gerais da Propriedade</h2>
+                        <form id="form-perfil">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="pf-nome">Nome da Fazenda / Propriedade *</label>
+                                    <input type="text" id="pf-nome" placeholder="Ex: Fazenda Santa Maria" required>
+                                </div>
+                                <div class="field">
+                                    <label for="pf-proprietario">Nome do Proprietário / Responsável</label>
+                                    <input type="text" id="pf-proprietario" placeholder="Ex: João da Silva">
+                                </div>
+                                <div class="field">
+                                    <label for="pf-documento">CPF / CNPJ</label>
+                                    <input type="text" id="pf-documento" placeholder="Ex: 000.000.000-00">
+                                </div>
+                                <div class="field">
+                                    <label for="pf-ie">Inscrição Estadual (IE)</label>
+                                    <input type="text" id="pf-ie" placeholder="Ex: 123.456.789.110">
+                                </div>
+                                <div class="field">
+                                    <label for="pf-telefone">Telefone / WhatsApp</label>
+                                    <input type="text" id="pf-telefone" placeholder="Ex: (17) 99999-9999">
+                                </div>
+                                <div class="field">
+                                    <label for="pf-cidade">Cidade / Estado</label>
+                                    <input type="text" id="pf-cidade" placeholder="Ex: Barretos - SP">
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Salvar Perfil</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- ===================== ESTOQUE DE ANIMAIS ===================== -->
+                <section class="page" id="page-estoque">
+                    <div class="page-header">
+                        <h1>Estoque de Animais</h1>
+                        <p>Cadastro centralizado do rebanho atual da fazenda.</p>
+                    </div>
+                    <div class="summary-row">
+                        <div class="summary-card">
+                            <div class="label">Animais Cadastrados</div>
+                            <div class="value" id="est-total">0</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Animais Ativos</div>
+                            <div class="value" id="est-ativos" style="color:var(--accent-light)">0</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Categorias Diferentes</div>
+                            <div class="value" id="est-categorias">0</div>
+                        </div>
+                    </div>
+                    <div class="form-card">
+                        <h2>Cadastrar / Atualizar Animal no Estoque</h2>
+                        <form id="form-estoque">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="e-brinco">Brinco / RGN *</label>
+                                    <input type="text" id="e-brinco" data-tag="true" placeholder="Ex: 1042 ou BR0012"
+                                        required>
+                                </div>
+                                <div class="field">
+                                    <label for="e-categoria">Categoria *</label>
+                                    <select id="e-categoria" required>
+                                        <option value="" disabled selected>Selecione a categoria</option>
+                                        <option>Bezerro(a)</option>
+                                        <option>Garrote / Novilho</option>
+                                        <option>Novilha</option>
+                                        <option>Boi Gordo</option>
+                                        <option>Vaca / Matriz</option>
+                                        <option>Touro / Reprodutor</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="e-pasto">Pasto / Piquete Atual</label>
+                                    <input type="text" id="e-pasto" placeholder="Ex: Piquete 04">
+                                </div>
+                                <div class="field">
+                                    <label for="e-peso">Peso Atual (kg)</label>
+                                    <input type="number" step="0.1" id="e-peso" inputmode="decimal"
+                                        placeholder="Ex: 420.5">
+                                </div>
+                                <div class="field">
+                                    <label for="e-status">Status no Rebanho *</label>
+                                    <select id="e-status" required>
+                                        <option value="Ativo" selected>Ativo na Fazenda</option>
+                                        <option value="Vendido">Vendido</option>
+                                        <option value="Transferido">Transferido (Saída)</option>
+                                        <option value="Morto">Baixa / Morto</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Salvar no Estoque</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="history-toggle" data-target="estoque">
+                        <div class="htitle">Exibir Lista do Rebanho <span class="count-badge"
+                                id="estoque-badge">0</span></div>
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </div>
+                    <div class="history-panel" id="panel-estoque">
+                        <div class="history-search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="7" />
+                                <path d="M21 21l-4.3-4.3" />
+                            </svg>
+                            <input type="text" id="search-estoque"
+                                placeholder="Buscar por brinco, categoria, pasto ou status...">
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Data Atualização</th>
+                                        <th>Brinco/RGN</th>
+                                        <th>Categoria</th>
+                                        <th>Pasto</th>
+                                        <th>Peso (kg)</th>
+                                        <th>Status</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-estoque"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===================== REPRODUÇÃO ===================== -->
+                <section class="page" id="page-reproducao">
+                    <div class="page-header">
+                        <h1>Reprodução</h1>
+                        <p>Controle de Inseminação Artificial (IA/IATF), Transferência de Embrião (TE) e Gestação.</p>
+                    </div>
+                    <div class="summary-row">
+                        <div class="summary-card">
+                            <div class="label">Total Procedimentos</div>
+                            <div class="value" id="rep-total">0</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Inseminações (IA/IATF)</div>
+                            <div class="value" id="rep-ia" style="color:var(--accent-light)">0</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Transf. Embrião (TE)</div>
+                            <div class="value" id="rep-te" style="color:#64b5f6">0</div>
+                        </div>
+                    </div>
+                    <div class="form-card">
+                        <h2>Novo Registro Reprodutivo</h2>
+                        <form id="form-reproducao">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="r-matriz">Matriz / Vaca (Brinco/RGN) *</label>
+                                    <input type="text" id="r-matriz" data-tag="true"
+                                        placeholder="Ex: 1042 ou Vaca Mimosa" required>
+                                </div>
+                                <div class="field">
+                                    <label for="r-tipo">Tipo de Procedimento *</label>
+                                    <select id="r-tipo" required>
+                                        <option value="" disabled selected>Selecione o procedimento</option>
+                                        <option>Inseminação Artificial (IA)</option>
+                                        <option>IATF</option>
+                                        <option>Transferência de Embrião (TE)</option>
+                                        <option>Monta Natural</option>
+                                        <option>Diagnóstico de Gestação (DG)</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="r-touro">Touro / Sêmen / Doadora</label>
+                                    <input type="text" id="r-touro" placeholder="Ex: Touro Nelore ABC ou Doadora 05">
+                                </div>
+                                <div class="field">
+                                    <label for="r-inseminador">Técnico / Veterinário</label>
+                                    <input type="text" id="r-inseminador" placeholder="Ex: Dr. Carlos">
+                                </div>
+                                <div class="field" style="grid-column:1/-1;">
+                                    <label for="r-obs">Observações / Resultado DG</label>
+                                    <textarea id="r-obs" rows="2"
+                                        placeholder="Ex: Prenha de 60 dias, Receptora de TE, Protocolo 1..."></textarea>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Registrar Reprodução</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="history-toggle" data-target="reproducao">
+                        <div class="htitle">Exibir Histórico Reprodutivo <span class="count-badge"
+                                id="reproducao-badge">0</span></div>
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </div>
+                    <div class="history-panel" id="panel-reproducao">
+                        <div class="history-search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="7" />
+                                <path d="M21 21l-4.3-4.3" />
+                            </svg>
+                            <input type="text" id="search-reproducao"
+                                placeholder="Buscar por matriz, tipo, touro ou veterinário...">
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Matriz</th>
+                                        <th>Procedimento</th>
+                                        <th>Touro/Sêmen/Doadora</th>
+                                        <th>Técnico</th>
+                                        <th>Observações</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-reproducao"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===================== NOTA DE TRANSFERÊNCIA ===================== -->
+                <section class="page" id="page-transferencia">
+                    <div class="page-header">
+                        <h1>Nota de Transferência</h1>
+                        <p>Emissão e controle de notas de movimentação (Entrada e Saída) com impressão.</p>
+                    </div>
+                    <div class="summary-row">
+                        <div class="summary-card">
+                            <div class="label">Total de Notas</div>
+                            <div class="value" id="transf-total">0</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Notas de Saída</div>
+                            <div class="value" id="transf-saida" style="color:var(--warning)">0</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Notas de Entrada</div>
+                            <div class="value" id="transf-entrada" style="color:var(--accent-light)">0</div>
+                        </div>
+                    </div>
+                    <div class="form-card">
+                        <h2>Gerar Nova Nota de Transferência</h2>
+                        <form id="form-transferencia">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="t-tipo">Tipo de Operação *</label>
+                                    <select id="t-tipo" required>
+                                        <option value="Saída" selected>Saída / Transferência Externa</option>
+                                        <option value="Entrada">Entrada / Recebimento</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="t-origem">Origem (Remetente) *</label>
+                                    <input type="text" id="t-origem" placeholder="Ex: Fazenda Santa Maria" required>
+                                </div>
+                                <div class="field">
+                                    <label for="t-destino">Destino (Destinatário) *</label>
+                                    <input type="text" id="t-destino" placeholder="Ex: Retiro Boa Vista / Comprador"
+                                        required>
+                                </div>
+                                <div class="field">
+                                    <label for="t-qtd">Quantidade de Animais *</label>
+                                    <input type="number" id="t-qtd" inputmode="numeric" placeholder="Ex: 25" required>
+                                </div>
+                                <div class="field">
+                                    <label for="t-categoria">Categoria dos Animais *</label>
+                                    <input type="text" id="t-categoria" placeholder="Ex: Garrotes Nelore" required>
+                                </div>
+                                <div class="field">
+                                    <label for="t-motorista">Motorista / Transportador</label>
+                                    <input type="text" id="t-motorista" placeholder="Ex: João da Silva">
+                                </div>
+                                <div class="field">
+                                    <label for="t-placa">Placa do Veículo</label>
+                                    <input type="text" id="t-placa" placeholder="Ex: ABC-1234">
+                                </div>
+                                <div class="field" style="grid-column:1/-1;">
+                                    <label for="t-brincos">Relação de Brincos / Lotes / Obs.</label>
+                                    <textarea id="t-brincos" rows="3"
+                                        placeholder="Ex: Brincos: 101 ao 125. Observação: Lote pesado em Jejum."></textarea>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Gerar Nota de Transferência</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="history-toggle" data-target="transferencia">
+                        <div class="htitle">Histórico de Notas Emitidas <span class="count-badge"
+                                id="transferencia-badge">0</span></div>
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </div>
+                    <div class="history-panel" id="panel-transferencia">
+                        <div class="history-search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="7" />
+                                <path d="M21 21l-4.3-4.3" />
+                            </svg>
+                            <input type="text" id="search-transferencia"
+                                placeholder="Buscar por origem, destino, categoria, motorista...">
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Data/Hora</th>
+                                        <th>Tipo</th>
+                                        <th>Origem → Destino</th>
+                                        <th>Qtd</th>
+                                        <th>Categoria</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-transferencia"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===================== PESAGEM ===================== -->
+                <section class="page" id="page-pesagem">
+                    <div class="page-header">
+                        <h1>Pesagem</h1>
+                        <p>Registro de peso individual e acompanhamento do lote.</p>
+                    </div>
+                    <div class="summary-row">
+                        <div class="summary-card">
+                            <div class="label">Pesagens realizadas</div>
+                            <div class="value" id="pesagem-total">0</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Peso médio do lote</div>
+                            <div class="value" id="pesagem-media">0 <small>kg</small></div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Último registro</div>
+                            <div class="value" id="pesagem-ultimo" style="font-size:1.05rem;">—</div>
+                        </div>
+                    </div>
+                    <div class="form-card">
+                        <h2>Nova pesagem</h2>
+                        <form id="form-pesagem">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="p-brinco">Brinco *</label>
+                                    <input type="number" id="p-brinco" data-tag="true" inputmode="numeric"
+                                        placeholder="Ex: 1042" required>
+                                </div>
+                                <div class="field">
+                                    <label for="p-rgn">RGN</label>
+                                    <input type="text" id="p-rgn" data-tag="true" placeholder="Opcional">
+                                </div>
+                                <div class="field">
+                                    <label for="p-peso">Peso (kg) *</label>
+                                    <input type="number" step="0.1" id="p-peso" inputmode="decimal"
+                                        placeholder="Ex: 385.5" required>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Registrar Pesagem</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="history-toggle" data-target="pesagem">
+                        <div class="htitle">Exibir Histórico <span class="count-badge" id="pesagem-badge">0</span></div>
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </div>
+                    <div class="history-panel" id="panel-pesagem">
+                        <div class="history-search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="7" />
+                                <path d="M21 21l-4.3-4.3" />
+                            </svg>
+                            <input type="text" id="search-pesagem" placeholder="Buscar por brinco ou RGN...">
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Brinco</th>
+                                        <th>RGN</th>
+                                        <th>Peso (kg)</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-pesagem"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===================== NASCIMENTOS ===================== -->
+                <section class="page" id="page-nascimentos">
+                    <div class="page-header">
+                        <h1>Nascimentos</h1>
+                        <p>Registro de bezerros e acompanhamento mensal de natalidade.</p>
+                    </div>
+                    <div class="summary-row">
+                        <div class="summary-card">
+                            <div class="label">Bezerros registrados</div>
+                            <div class="value" id="nasc-total">0</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Última matriz</div>
+                            <div class="value" id="nasc-matriz" style="font-size:1.05rem;">—</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Nascimentos no Mês</div>
+                            <div style="display:flex;align-items:center;gap:.5rem;margin-top:.3rem;">
+                                <input type="month" id="nasc-filtro-mes"
+                                    style="background:rgba(15,23,21,0.8);border:1px solid var(--border);color:#fff;border-radius:5px;padding:.2rem .4rem;font-size:.78rem;">
+                                <div class="value" id="nasc-mes-qtd"
+                                    style="margin-top:0;font-size:1.35rem;color:var(--accent-light);">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-card">
+                        <h2>Novo nascimento</h2>
+                        <form id="form-nascimento">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="n-bezerro">RGN do Bezerro</label>
+                                    <input type="text" id="n-bezerro" data-tag="true" placeholder="Ex: BR001234"
+                                        required>
+                                </div>
+                                <div class="field">
+                                    <label for="n-mae">RGN ou Brinco da Mãe / Matriz</label>
+                                    <input type="text" id="n-mae" data-tag="true" placeholder="Ex: 0987" required>
+                                </div>
+                                <div class="field">
+                                    <label for="n-sexo">Sexo do Animal</label>
+                                    <select id="n-sexo" required>
+                                        <option value="" disabled selected>Selecione o sexo do animal</option>
+                                        <option value="Macho">Macho</option>
+                                        <option value="Fêmea">Fêmea</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="n-peso">Peso ao Nascer (kg)</label>
+                                    <input type="number" step="0.1" id="n-peso" inputmode="decimal"
+                                        placeholder="Opcional">
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Registrar Nascimento</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="history-toggle" data-target="nascimentos">
+                        <div class="htitle">Exibir Histórico <span class="count-badge" id="nascimentos-badge">0</span>
+                        </div>
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </div>
+                    <div class="history-panel" id="panel-nascimentos">
+                        <div class="history-search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="7" />
+                                <path d="M21 21l-4.3-4.3" />
+                            </svg>
+                            <input type="text" id="search-nascimentos"
+                                placeholder="Buscar por bezerro, matriz ou sexo...">
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Bezerro</th>
+                                        <th>Matriz</th>
+                                        <th>Sexo</th>
+                                        <th>Peso (kg)</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-nascimentos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===================== SANIDADE ===================== -->
+                <section class="page" id="page-sanidade">
+                    <div class="page-header">
+                        <h1>Sanidade</h1>
+                        <p>Controle de vacinas, vermífugos e medicamentos aplicados.</p>
+                    </div>
+                    <div class="summary-row">
+                        <div class="summary-card">
+                            <div class="label">Aplicações realizadas</div>
+                            <div class="value" id="san-total">0</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Última aplicação</div>
+                            <div class="value" id="san-tipo" style="font-size:1.05rem;">—</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Data</div>
+                            <div class="value" id="san-ultimo" style="font-size:1.05rem;">—</div>
+                        </div>
+                    </div>
+                    <div class="form-card">
+                        <h2>Novo procedimento</h2>
+                        <form id="form-sanidade">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="s-rgn">RGN ou Lote</label>
+                                    <input type="text" id="s-rgn" data-tag="true" placeholder="Ex: Lote 3 ou 1042"
+                                        required>
+                                </div>
+                                <div class="field">
+                                    <label for="s-tipo">Tipo de Procedimento</label>
+                                    <select id="s-tipo" required>
+                                        <option value="" disabled selected>Selecione o procedimento</option>
+                                        <option>Vacina Aftosa</option>
+                                        <option>Vacina Brucelose</option>
+                                        <option>Vacina Raiva</option>
+                                        <option>Vermífugo</option>
+                                        <option>Medicamento/Outro</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="s-produto">Produto e Dosagem</label>
+                                    <input type="text" id="s-produto" placeholder="Ex: Nome do Produto / Dose 2ml"
+                                        required>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Registrar Procedimento</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="history-toggle" data-target="sanidade">
+                        <div class="htitle">Exibir Histórico <span class="count-badge" id="sanidade-badge">0</span>
+                        </div>
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </div>
+                    <div class="history-panel" id="panel-sanidade">
+                        <div class="history-search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="7" />
+                                <path d="M21 21l-4.3-4.3" />
+                            </svg>
+                            <input type="text" id="search-sanidade"
+                                placeholder="Buscar por RGN/lote, procedimento ou produto...">
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>RGN/Lote</th>
+                                        <th>Procedimento</th>
+                                        <th>Produto/Dosagem</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-sanidade"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===================== MANEJO ===================== -->
+                <section class="page" id="page-manejo">
+                    <div class="page-header">
+                        <h1>Manejo</h1>
+                        <p>Movimentações de pasto, compra, venda e baixa de animais.</p>
+                    </div>
+                    <div class="summary-row">
+                        <div class="summary-card">
+                            <div class="label">Movimentações</div>
+                            <div class="value" id="man-total">0</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Último tipo</div>
+                            <div class="value" id="man-tipo" style="font-size:1.05rem;">—</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Último registro</div>
+                            <div class="value" id="man-ultimo" style="font-size:1.05rem;">—</div>
+                        </div>
+                    </div>
+                    <div class="form-card">
+                        <h2>Nova movimentação</h2>
+                        <form id="form-manejo">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="m-rgn">RGN ou Lote</label>
+                                    <input type="text" id="m-rgn" data-tag="true" placeholder="Ex: Lote 3 ou 1042"
+                                        required>
+                                </div>
+                                <div class="field">
+                                    <label for="m-tipo">Tipo de Manejo</label>
+                                    <select id="m-tipo" required>
+                                        <option value="" disabled selected>Selecione o tipo</option>
+                                        <option>Mudança de Pasto/Piquete</option>
+                                        <option>Entrada/Compra</option>
+                                        <option>Saída/Venda</option>
+                                        <option>Morte/Baixa</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-grid" id="man-dynamic-fields" style="margin-top:.9rem;"></div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Registrar Movimentação</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="history-toggle" data-target="manejo">
+                        <div class="htitle">Exibir Histórico <span class="count-badge" id="manejo-badge">0</span></div>
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </div>
+                    <div class="history-panel" id="panel-manejo">
+                        <div class="history-search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="7" />
+                                <path d="M21 21l-4.3-4.3" />
+                            </svg>
+                            <input type="text" id="search-manejo"
+                                placeholder="Buscar por RGN/lote, tipo ou detalhes...">
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>RGN/Lote</th>
+                                        <th>Tipo</th>
+                                        <th>Detalhes</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-manejo"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===================== CONFIG / BACKUP ===================== -->
+                <section class="page" id="page-config">
+                    <div class="page-header">
+                        <h1>Dados &amp; Backup</h1>
+                        <p>Seus dados ficam salvos apenas neste navegador. Exporte um backup regularmente.</p>
+                    </div>
+                    <div class="form-card">
+                        <h2>Acesso</h2>
+                        <p class="field-hint" style="margin-bottom:1rem;">Usuário atual: <strong
+                                id="cfg-current-user">—</strong></p>
+                        <div class="form-grid">
+                            <div class="field"><label for="cfg-new-pass">Nova senha</label><input type="password"
+                                    id="cfg-new-pass" minlength="4" placeholder="Mínimo 4 caracteres"></div>
+                            <div class="field"><label for="cfg-new-pass2">Confirmar nova senha</label><input
+                                    type="password" id="cfg-new-pass2" minlength="4" placeholder="Repita a senha"></div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-primary" id="btn-change-pass">Alterar Senha</button>
+                        </div>
+                    </div>
+                    <div class="form-card">
+                        <h2>Exportar para Excel</h2>
+                        <p class="field-hint" style="margin-bottom:1rem;">Gera um arquivo .xlsx com uma aba para cada
+                            módulo, pronto para abrir no Excel.</p>
+                        <div class="config-row">
+                            <button class="btn btn-primary" id="btn-export-xlsx">Exportar Excel (.xlsx)</button>
+                        </div>
+                    </div>
+                    <div class="form-card">
+                        <h2>Backup local</h2>
+                        <p class="field-hint" style="margin-bottom:1rem;">Gera um arquivo .json com todos os registros
+                            do sistema.</p>
+                        <div class="config-row">
+                            <button class="btn btn-primary" id="btn-export">Exportar Backup (.json)</button>
+                            <button class="btn btn-ghost" id="btn-import">Importar Backup</button>
+                            <input type="file" id="file-import" accept=".json" style="display:none;">
+                        </div>
+                    </div>
+                    <div class="form-card">
+                        <h2>Integração com Google Sheets</h2>
+                        <p class="field-hint" style="margin-bottom:1rem;">Informe a URL do seu Google Apps Script (Web
+                            App).</p>
+                        <div class="form-grid">
+                            <div class="field" style="grid-column:1/-1;">
+                                <label for="cfg-url">URL do Apps Script</label>
+                                <input type="text" id="cfg-url"
+                                    placeholder="https://script.google.com/macros/s/.../exec">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-primary" id="btn-save-cfg">Salvar Integração</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- ===================== TEMPLATE DA NOTA DE IMPRESSÃO ===================== -->
+    <div id="print-area">
+        <div class="print-header-flex">
+            <div class="print-header-text">
+                <h1 id="p-farm-title">OLB DIGITAL - NOTA DE TRANSFERÊNCIA</h1>
+                <p id="p-farm-sub">Comprovante de Movimentação e Transporte de Bovinos</p>
+                <p id="p-farm-details" style="font-size:11px;color:#666;"></p>
+            </div>
+            <div class="print-logo-box" id="p-logo-container" style="display:none;">
+                <img id="p-logo-img" src="" alt="Marca da Fazenda">
+            </div>
+        </div>
+
+        <div class="print-grid">
+            <div class="print-box">
+                <strong>TIPO DE OPERAÇÃO:</strong>
+                <p id="p-tipo-op">—</p>
+            </div>
+            <div class="print-box">
+                <strong>DATA / HORA EMISSÃO:</strong>
+                <p id="p-data-op">—</p>
+            </div>
+            <div class="print-box">
+                <strong>REMETENTE (ORIGEM):</strong>
+                <p id="p-origem-op">—</p>
+            </div>
+            <div class="print-box">
+                <strong>DESTINATÁRIO (DESTINO):</strong>
+                <p id="p-destino-op">—</p>
+            </div>
+        </div>
+
+        <table class="print-table">
+            <thead>
+                <tr>
+                    <th>Quantidade</th>
+                    <th>Categoria Animal</th>
+                    <th>Motorista / Transportador</th>
+                    <th>Placa do Veículo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td id="p-qtd-op">—</td>
+                    <td id="p-cat-op">—</td>
+                    <td id="p-mot-op">—</td>
+                    <td id="p-placa-op">—</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="print-box" style="margin-top:20px;">
+            <strong>DETALHAMENTO / RELAÇÃO DE BRINCOS / OBSERVAÇÕES:</strong>
+            <p id="p-brincos-op" style="white-space:pre-line;margin-top:6px;">—</p>
+        </div>
+
+        <div class="print-signatures">
+            <div class="print-sig-line">Assinatura do Responsável (Emissor)</div>
+            <div class="print-sig-line">Assinatura do Transportador / Recebedor</div>
+        </div>
+    </div>
+
+    <div id="toast-wrap"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        (function () {
+            "use strict";
+
+            /* --- CREDENCIAIS MESTRAS DE ACESSO --- */
+            const MASTER_USER = "123456";
+            const MASTER_PASS = "teste";
+
+            const $ = (sel, ctx = document) => ctx.querySelector(sel);
+            const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+
+            function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+            function fmtDate(iso) {
+                const d = new Date(iso);
+                return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function toast(msg) {
+                const wrap = $('#toast-wrap');
+                const el = document.createElement('div');
+                el.className = 'toast';
+                el.textContent = msg;
+                wrap.appendChild(el);
+                setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 300); }, 2800);
+            }
+
+            function loadData(key) {
+                try { return JSON.parse(localStorage.getItem(key)) || []; }
+                catch (e) { return []; }
+            }
+            function saveData(key, arr) {
+                localStorage.setItem(key, JSON.stringify(arr));
+            }
+
+            /* --- AUTENTICAÇÃO --- */
+            const AUTH_KEY = 'curral_auth';
+            const SESSION_EXPIRY_KEY = 'curral_session_expiry';
+            const SESSION_HOURS = 12;
+
+            async function sha256(text) {
+                const enc = new TextEncoder().encode(text);
+                const buf = await crypto.subtle.digest('SHA-256', enc);
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            function getAuth() { try { return JSON.parse(localStorage.getItem(AUTH_KEY)); } catch (e) { return null; } }
+            function saveAuth(user, hash) { localStorage.setItem(AUTH_KEY, JSON.stringify({ user, hash })); }
+
+            function showAuthError(msg) {
+                const el = $('#auth-error');
+                el.textContent = msg;
+                el.classList.add('show');
+            }
+            function clearAuthError() { $('#auth-error').classList.remove('show'); }
+
+            function showLoginScreen(user) {
+                $('#auth-title').textContent = 'Entrar';
+                $('#auth-sub').textContent = 'Acesso restrito ao OLB Digital.';
+                $('#form-login').style.display = 'block';
+                $('#login-user').value = user || MASTER_USER;
+                $('#auth-screen').classList.remove('hidden');
+                clearAuthError();
+                setTimeout(() => $('#login-pass').focus(), 50);
+            }
+            function hideAuthScreen() { $('#auth-screen').classList.add('hidden'); }
+
+            function startSession(remember) {
+                if (remember) {
+                    localStorage.setItem(SESSION_EXPIRY_KEY, String(Date.now() + SESSION_HOURS * 3600 * 1000));
+                } else {
+                    localStorage.removeItem(SESSION_EXPIRY_KEY);
+                    sessionStorage.setItem('curral_session_active', '1');
+                }
+            }
+            function hasValidSession() {
+                const expiry = parseInt(localStorage.getItem(SESSION_EXPIRY_KEY) || '0', 10);
+                if (expiry && Date.now() < expiry) return true;
+                return sessionStorage.getItem('curral_session_active') === '1';
+            }
+            function endSession() {
+                localStorage.removeItem(SESSION_EXPIRY_KEY);
+                sessionStorage.removeItem('curral_session_active');
+            }
+
+            async function checkAuth() {
+                let auth = getAuth();
+                if (!auth) {
+                    const defaultHash = await sha256(MASTER_PASS);
+                    saveAuth(MASTER_USER, defaultHash);
+                    auth = { user: MASTER_USER, hash: defaultHash };
+                }
+
+                $('#cfg-current-user').textContent = auth.user;
+                if (hasValidSession()) { hideAuthScreen(); return; }
+                showLoginScreen(auth.user);
+            }
+
+            $('#form-login').addEventListener('submit', async e => {
+                e.preventDefault();
+                const auth = getAuth();
+                const user = $('#login-user').value.trim();
+                const pass = $('#login-pass').value;
+                const hash = await sha256(pass);
+                if (!auth || user !== auth.user || hash !== auth.hash) {
+                    showAuthError('Usuário ou senha incorretos.');
+                    $('#login-pass').value = '';
+                    $('#login-pass').focus();
+                    return;
+                }
+                startSession($('#login-remember').checked);
+                hideAuthScreen();
+                $('#form-login').reset();
+                toast('Bem-vindo(a) de volta, ' + auth.user + '.');
+            });
+
+            $('#btn-logout').addEventListener('click', () => {
+                endSession();
+                const auth = getAuth();
+                closeDrawer();
+                showLoginScreen(auth ? auth.user : '');
+            });
+
+            $('#btn-change-pass').addEventListener('click', async () => {
+                const p1 = $('#cfg-new-pass').value;
+                const p2 = $('#cfg-new-pass2').value;
+                if (p1.length < 4) { toast('A senha precisa ter ao menos 4 caracteres.'); return; }
+                if (p1 !== p2) { toast('As senhas não coincidem.'); return; }
+                const auth = getAuth();
+                if (!auth) return;
+                const hash = await sha256(p1);
+                saveAuth(auth.user, hash);
+                $('#cfg-new-pass').value = '';
+                $('#cfg-new-pass2').value = '';
+                toast('Senha alterada com sucesso.');
+            });
+
+            const KEYS = {
+                pesagem: 'curral_pesagens',
+                nascimentos: 'curral_nascimentos',
+                sanidade: 'curral_sanidade',
+                manejo: 'curral_manejo',
+                estoque: 'curral_estoque',
+                reproducao: 'curral_reproducao',
+                transferencia: 'curral_transferencias',
+                perfil: 'curral_perfil'
+            };
+
+            const DEL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0v14a1 1 0 01-1 1H7a1 1 0 01-1-1V6h12z"/></svg>';
+            const PRINT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
+            const DEFAULT_SVG_LOGO = `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="27" stroke="currentColor" stroke-width="2" opacity="0.9"/><circle cx="32" cy="32" r="21" stroke="currentColor" stroke-width="1" opacity="0.35"/><path d="M13 26C12 15 21 9 24 17c1.5 4-1 9-6 10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M51 26C52 15 43 9 40 17c-1.5 4 1 9 6 10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><text x="32" y="39" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-weight="700" font-size="13" letter-spacing="-0.5" fill="currentColor">OLB</text></svg>`;
+
+            /* --- NAVEGAÇÃO --- */
+            const pageTitles = {
+                dashboard: 'Visão Geral', perfil: 'Perfil & Marca', estoque: 'Estoque de Animais', reproducao: 'Reprodução', transferencia: 'Nota de Transferência', pesagem: 'Pesagem', nascimentos: 'Nascimentos', sanidade: 'Sanidade', manejo: 'Manejo', config: 'Dados & Backup'
+            };
+            function goToPage(name) {
+                $$('.page').forEach(p => p.classList.remove('active'));
+                $('#page-' + name).classList.add('active');
+                $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === name));
+                $('#topbarTitle').textContent = pageTitles[name];
+                closeDrawer();
+                if (name === 'dashboard') renderDashboard();
+            }
+            $$('.nav-item').forEach(item => {
+                item.addEventListener('click', () => goToPage(item.dataset.page));
+            });
+
+            function closeDrawer() {
+                $('#sidebar').classList.remove('open');
+                $('#overlay').classList.remove('show');
+            }
+            $('#hamburger').addEventListener('click', () => {
+                $('#sidebar').classList.add('open');
+                $('#overlay').classList.add('show');
+            });
+            $('#overlay').addEventListener('click', closeDrawer);
+
+            /* --- PERFIL E LOGOTIPO DA FAZENDA --- */
+            function getPerfil() {
+                try { return JSON.parse(localStorage.getItem(KEYS.perfil)) || {}; }
+                catch (e) { return {}; }
+            }
+
+            function renderPerfil() {
+                const p = getPerfil();
+                $('#pf-nome').value = p.nome || '';
+                $('#pf-proprietario').value = p.proprietario || '';
+                $('#pf-documento').value = p.documento || '';
+                $('#pf-ie').value = p.ie || '';
+                $('#pf-telefone').value = p.telefone || '';
+                $('#pf-cidade').value = p.cidade || '';
+
+                // Card do Perfil
+                $('#pf-card-name').textContent = p.nome || 'Fazenda Não Cadastrada';
+                $('#pf-card-owner').textContent = 'Proprietário: ' + (p.proprietario || '—');
+                $('#pf-card-loc').textContent = 'Localização: ' + (p.cidade || '—');
+
+                // Sidebar
+                $('#sidebar-farm-title').textContent = p.nome || 'OLB Digital';
+
+                // renderização do Logo
+                const previewBox = $('#logo-preview');
+                const avatarBox = $('#pf-card-avatar');
+                const sideMark = $('#sidebar-logo-mark');
+                const authMark = $('#auth-brand-mark');
+                const btnRemove = $('#btn-remove-logo');
+
+                if (p.logo) {
+                    const imgHtml = `<img src="${p.logo}" alt="Logo">`;
+                    previewBox.innerHTML = imgHtml;
+                    avatarBox.innerHTML = imgHtml;
+                    sideMark.innerHTML = imgHtml;
+                    authMark.innerHTML = imgHtml;
+                    btnRemove.style.display = 'inline-block';
+                } else {
+                    previewBox.innerHTML = `<span style="font-size:.72rem;color:var(--text-muted);text-align:center;">Sem Logo</span>`;
+                    avatarBox.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:40px;height:40px;color:var(--text-muted);"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+                    sideMark.innerHTML = DEFAULT_SVG_LOGO;
+                    authMark.innerHTML = DEFAULT_SVG_LOGO;
+                    btnRemove.style.display = 'none';
+                }
+            }
+
+            $('#form-perfil').addEventListener('submit', e => {
+                e.preventDefault();
+                const p = getPerfil();
+                p.nome = $('#pf-nome').value.trim();
+                p.proprietario = $('#pf-proprietario').value.trim();
+                p.documento = $('#pf-documento').value.trim();
+                p.ie = $('#pf-ie').value.trim();
+                p.telefone = $('#pf-telefone').value.trim();
+                p.cidade = $('#pf-cidade').value.trim();
+
+                localStorage.setItem(KEYS.perfil, JSON.stringify(p));
+                renderPerfil();
+                toast('Perfil da fazenda atualizado!');
+            });
+
+            $('#input-logo').addEventListener('change', e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                if (file.size > 2 * 1024 * 1024) {
+                    toast('A imagem deve ter no máximo 2MB.');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    const p = getPerfil();
+                    p.logo = ev.target.result;
+                    localStorage.setItem(KEYS.perfil, JSON.stringify(p));
+                    renderPerfil();
+                    toast('Logotipo atualizado!');
+                };
+                reader.readAsDataURL(file);
+                e.target.value = '';
+            });
+
+            $('#btn-remove-logo').addEventListener('click', () => {
+                const p = getPerfil();
+                delete p.logo;
+                localStorage.setItem(KEYS.perfil, JSON.stringify(p));
+                renderPerfil();
+                toast('Logotipo removido.');
+            });
+
+            /* --- HISTÓRICOS EXPANSÍVEIS --- */
+            const tableState = {
+                pesagem: { limit: 50, search: '' }, nascimentos: { limit: 50, search: '' }, sanidade: { limit: 50, search: '' }, manejo: { limit: 50, search: '' }, estoque: { limit: 50, search: '' }, reproducao: { limit: 50, search: '' }, transferencia: { limit: 50, search: '' }
+            };
+            function matchesSearch(text, term) {
+                return String(text || '').toLowerCase().includes(term);
+            }
+            $$('.history-toggle').forEach(toggle => {
+                toggle.addEventListener('click', () => {
+                    const target = toggle.dataset.target;
+                    const isOpening = !toggle.classList.contains('open');
+                    toggle.classList.toggle('open');
+                    $('#panel-' + target).classList.toggle('open');
+                    if (isOpening) {
+                        tableState[target].limit = 50;
+                        renderTable(target);
+                    }
+                });
+            });
+
+            /* --- INTEGRAÇÃO GOOGLE SHEETS --- */
+            function enviarParaGoogleSheets(modulo, dados) {
+                const url = localStorage.getItem('curral_config_sheets_url');
+                if (!url) return;
+                fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ modulo, ...dados })
+                }).catch(() => { });
+            }
+
+            /* --- DASHBOARD E WIDGETS --- */
+            function renderDashboard() {
+                const estoque = loadData(KEYS.estoque);
+                const ativosEstoque = estoque.filter(e => e.status === 'Ativo').length;
+                $('#dash-rebanho').textContent = ativosEstoque || 0;
+
+                const pesagens = loadData(KEYS.pesagem);
+                const mediaPeso = pesagens.length ? (pesagens.reduce((s, r) => s + parseFloat(r.peso || 0), 0) / pesagens.length) : 0;
+                $('#dash-media-peso').innerHTML = mediaPeso.toFixed(1) + ' <small>kg</small>';
+
+                let somaGmd = 0, qtdGmd = 0;
+                const brincosProcessados = new Set();
+                pesagens.forEach(p => {
+                    if (!brincosProcessados.has(p.brinco)) {
+                        brincosProcessados.add(p.brinco);
+                        const hist = pesagens.filter(item => item.brinco === p.brinco);
+                        if (hist.length >= 2) {
+                            const dias = Math.floor((new Date(hist[0].data) - new Date(hist[1].data)) / (1000 * 60 * 60 * 24));
+                            if (dias > 0) {
+                                somaGmd += (parseFloat(hist[0].peso) - parseFloat(hist[1].peso)) / dias;
+                                qtdGmd++;
+                            }
+                        }
+                    }
+                });
+                const gmdMedio = qtdGmd > 0 ? (somaGmd / qtdGmd) : 0;
+                $('#dash-gmd-medio').innerHTML = (gmdMedio >= 0 ? '+' : '') + gmdMedio.toFixed(2) + ' <small>kg/dia</small>';
+
+                const agora = new Date();
+                const ultimasPesagens = {};
+                pesagens.forEach(p => { if (!ultimasPesagens[p.brinco]) ultimasPesagens[p.brinco] = new Date(p.data); });
+                const semPeso30dias = Object.values(ultimasPesagens).filter(d => (agora - d) / (1000 * 60 * 60 * 24) > 30).length;
+                $('#dash-sem-peso').textContent = semPeso30dias;
+
+                const nascimentos = loadData(KEYS.nascimentos);
+                const ha30dias = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+                const nascimentosMes = nascimentos.filter(n => new Date(n.data) >= ha30dias).length;
+                $('#dash-nasc-mes').textContent = nascimentosMes;
+
+                const timeline = $('#dash-timeline');
+                const atividades = [
+                    ...pesagens.map(p => ({ data: p.data, text: `Pesagem de ${p.peso} kg no brinco ${p.brinco}` })),
+                    ...nascimentos.map(n => ({ data: n.data, text: `Nascimento registrado: Bezerro ${n.bezerro}` })),
+                    ...loadData(KEYS.reproducao).map(r => ({ data: r.data, text: `Reprodução: ${r.tipo} na matriz ${r.matriz}` })),
+                    ...loadData(KEYS.sanidade).map(s => ({ data: s.data, text: `Aplicação de ${s.tipo} (${s.produto})` })),
+                    ...loadData(KEYS.manejo).map(m => ({ data: m.data, text: `Manejo: ${m.tipo} (${m.detalhes})` })),
+                    ...loadData(KEYS.transferencia).map(t => ({ data: t.data, text: `Nota de ${t.tipo}: ${t.qtd} cab. (${t.origem} → ${t.destino})` }))
+                ].sort((a, b) => new Date(b.data) - new Date(a.data)).slice(0, 5);
+
+                timeline.innerHTML = atividades.length ? atividades.map(a => `
+      <div class="timeline-item">
+        <div class="t-date">${fmtDate(a.data)}</div>
+        <div class="t-desc">${a.text}</div>
+      </div>
+    `).join('') : 'Nenhuma atividade registrada ainda.';
+            }
+
+            /* ================= ESTOQUE DE ANIMAIS ================= */
+            const formEstoque = $('#form-estoque');
+            formEstoque.addEventListener('submit', e => {
+                e.preventDefault();
+                const brinco = $('#e-brinco').value.trim();
+                const categoria = $('#e-categoria').value;
+                const pasto = $('#e-pasto').value.trim();
+                const peso = $('#e-peso').value ? parseFloat($('#e-peso').value) : null;
+                const status = $('#e-status').value;
+
+                if (!brinco || !categoria || !status) return;
+
+                let arr = loadData(KEYS.estoque);
+                const idx = arr.findIndex(item => item.brinco.toLowerCase() === brinco.toLowerCase());
+                const registro = { id: uid(), data: new Date().toISOString(), brinco, categoria, pasto, peso, status };
+
+                if (idx >= 0) { arr[idx] = registro; }
+                else { arr.unshift(registro); }
+
+                saveData(KEYS.estoque, arr);
+                enviarParaGoogleSheets('estoque', registro);
+
+                formEstoque.reset();
+                refreshModule('estoque');
+                toast('Animal salvo no estoque!');
+                $('#e-brinco').focus();
+            });
+
+            function renderEstoqueSummary() {
+                const arr = loadData(KEYS.estoque);
+                const ativos = arr.filter(a => a.status === 'Ativo');
+                const categorias = new Set(arr.map(a => a.categoria));
+
+                $('#est-total').textContent = arr.length;
+                $('#est-ativos').textContent = ativos.length;
+                $('#est-categorias').textContent = categorias.size;
+                $('#estoque-badge').textContent = arr.length;
+            }
+
+            function renderEstoqueTable() {
+                const all = loadData(KEYS.estoque);
+                const term = tableState.estoque.search;
+                const arr = term ? all.filter(r => matchesSearch(r.brinco, term) || matchesSearch(r.categoria, term) || matchesSearch(r.pasto, term) || matchesSearch(r.status, term)) : all;
+                const limit = tableState.estoque.limit;
+                const visible = arr.slice(0, limit);
+                const tbody = $('#tbody-estoque');
+                tbody.innerHTML = arr.length ? '' : `<tr class="empty-row"><td colspan="7">${term ? 'Nenhum resultado.' : 'Nenhum animal cadastrado.'}</td></tr>`;
+
+                visible.forEach(r => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${fmtDate(r.data)}</td><td class="tag">${r.brinco}</td><td>${r.categoria}</td><td>${r.pasto || '—'}</td><td>${r.peso != null ? r.peso.toFixed(1) : '—'}</td><td><strong style="color:${r.status === 'Ativo' ? 'var(--accent-light)' : 'var(--text-muted)'}">${r.status}</strong></td>
+        <td><button class="del-btn" data-id="${r.id}" data-key="estoque">${DEL_ICON}</button></td>`;
+                    tbody.appendChild(tr);
+                });
+                appendLoadMore('estoque', arr.length, limit, tbody, 7);
+            }
+
+            /* ================= REPRODUÇÃO ================= */
+            const formRep = $('#form-reproducao');
+            formRep.addEventListener('submit', e => {
+                e.preventDefault();
+                const matriz = $('#r-matriz').value.trim();
+                const tipo = $('#r-tipo').value;
+                const touro = $('#r-touro').value.trim();
+                const inseminador = $('#r-inseminador').value.trim();
+                const obs = $('#r-obs').value.trim();
+
+                if (!matriz || !tipo) return;
+
+                const registro = { id: uid(), data: new Date().toISOString(), matriz, tipo, touro, inseminador, obs };
+                const arr = loadData(KEYS.reproducao);
+                arr.unshift(registro);
+                saveData(KEYS.reproducao, arr);
+                enviarParaGoogleSheets('reproducao', registro);
+
+                formRep.reset();
+                refreshModule('reproducao');
+                toast('Procedimento reprodutivo registrado!');
+                $('#r-matriz').focus();
+            });
+
+            function renderReproducaoSummary() {
+                const arr = loadData(KEYS.reproducao);
+                $('#rep-total').textContent = arr.length;
+                $('#reproducao-badge').textContent = arr.length;
+                $('#rep-ia').textContent = arr.filter(r => r.tipo.includes('IA') || r.tipo.includes('IATF')).length;
+                $('#rep-te').textContent = arr.filter(r => r.tipo.includes('TE') || r.tipo.includes('Embrião')).length;
+            }
+
+            function renderReproducaoTable() {
+                const all = loadData(KEYS.reproducao);
+                const term = tableState.reproducao.search;
+                const arr = term ? all.filter(r => matchesSearch(r.matriz, term) || matchesSearch(r.tipo, term) || matchesSearch(r.touro, term) || matchesSearch(r.inseminador, term) || matchesSearch(r.obs, term)) : all;
+                const limit = tableState.reproducao.limit;
+                const visible = arr.slice(0, limit);
+                const tbody = $('#tbody-reproducao');
+                tbody.innerHTML = arr.length ? '' : `<tr class="empty-row"><td colspan="7">${term ? 'Nenhum resultado.' : 'Nenhum registro reprodutivo.'}</td></tr>`;
+
+                visible.forEach(r => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${fmtDate(r.data)}</td><td class="tag">${r.matriz}</td><td><strong style="color:var(--accent-light)">${r.tipo}</strong></td><td>${r.touro || '—'}</td><td>${r.inseminador || '—'}</td><td>${r.obs || '—'}</td>
+        <td><button class="del-btn" data-id="${r.id}" data-key="reproducao">${DEL_ICON}</button></td>`;
+                    tbody.appendChild(tr);
+                });
+                appendLoadMore('reproducao', arr.length, limit, tbody, 7);
+            }
+
+            /* ================= NOTA DE TRANSFERÊNCIA ================= */
+            const formTransf = $('#form-transferencia');
+            formTransf.addEventListener('submit', e => {
+                e.preventDefault();
+                const tipo = $('#t-tipo').value;
+                const origem = $('#t-origem').value.trim();
+                const destino = $('#t-destino').value.trim();
+                const qtd = parseInt($('#t-qtd').value, 10);
+                const categoria = $('#t-categoria').value.trim();
+                const motorista = $('#t-motorista').value.trim();
+                const placa = $('#t-placa').value.trim();
+                const brincos = $('#t-brincos').value.trim();
+
+                if (!origem || !destino || isNaN(qtd) || !categoria) return;
+
+                const registro = { id: uid(), data: new Date().toISOString(), tipo, origem, destino, qtd, categoria, motorista, placa, brincos };
+                const arr = loadData(KEYS.transferencia);
+                arr.unshift(registro);
+                saveData(KEYS.transferencia, arr);
+                enviarParaGoogleSheets('transferencia', registro);
+
+                formTransf.reset();
+                refreshModule('transferencia');
+                toast('Nota de Transferência gerada!');
+                imprimirNota(registro);
+            });
+
+            function imprimirNota(reg) {
+                const perfil = getPerfil();
+                $('#p-farm-title').textContent = (perfil.nome ? perfil.nome.toUpperCase() : 'OLB DIGITAL') + ' - NOTA DE TRANSFERÊNCIA';
+
+                let subInfo = [];
+                if (perfil.proprietario) subInfo.push('Prop.: ' + perfil.proprietario);
+                if (perfil.documento) subInfo.push('CPF/CNPJ: ' + perfil.documento);
+                if (perfil.ie) subInfo.push('IE: ' + perfil.ie);
+                if (perfil.cidade) subInfo.push(perfil.cidade);
+
+                $('#p-farm-details').textContent = subInfo.join(' | ');
+
+                const logoContainer = $('#p-logo-container');
+                const logoImg = $('#p-logo-img');
+                if (perfil.logo) {
+                    logoImg.src = perfil.logo;
+                    logoContainer.style.display = 'block';
+                } else {
+                    logoContainer.style.display = 'none';
+                }
+
+                $('#p-tipo-op').textContent = reg.tipo.toUpperCase();
+                $('#p-data-op').textContent = fmtDate(reg.data);
+                $('#p-origem-op').textContent = reg.origem;
+                $('#p-destino-op').textContent = reg.destino;
+                $('#p-qtd-op').textContent = reg.qtd + ' cabeças';
+                $('#p-cat-op').textContent = reg.categoria;
+                $('#p-mot-op').textContent = reg.motorista || 'Não informado';
+                $('#p-placa-op').textContent = reg.placa || 'Não informada';
+                $('#p-brincos-op').textContent = reg.brincos || 'Sem observações adicionais.';
+
+                setTimeout(() => window.print(), 150);
+            }
+
+            function renderTransferenciaSummary() {
+                const arr = loadData(KEYS.transferencia);
+                $('#transf-total').textContent = arr.length;
+                $('#transferencia-badge').textContent = arr.length;
+                $('#transf-saida').textContent = arr.filter(t => t.tipo === 'Saída').length;
+                $('#transf-entrada').textContent = arr.filter(t => t.tipo === 'Entrada').length;
+            }
+
+            function renderTransferenciaTable() {
+                const all = loadData(KEYS.transferencia);
+                const term = tableState.transferencia.search;
+                const arr = term ? all.filter(r => matchesSearch(r.origem, term) || matchesSearch(r.destino, term) || matchesSearch(r.categoria, term) || matchesSearch(r.motorista, term)) : all;
+                const limit = tableState.transferencia.limit;
+                const visible = arr.slice(0, limit);
+                const tbody = $('#tbody-transferencia');
+                tbody.innerHTML = arr.length ? '' : `<tr class="empty-row"><td colspan="6">${term ? 'Nenhum resultado.' : 'Nenhuma nota emitida.'}</td></tr>`;
+
+                visible.forEach(r => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${fmtDate(r.data)}</td><td><strong style="color:${r.tipo === 'Saída' ? 'var(--warning)' : 'var(--accent-light)'}">${r.tipo}</strong></td><td>${r.origem} → ${r.destino}</td><td>${r.qtd}</td><td>${r.categoria}</td>
+        <td>
+          <button class="print-btn" data-id="${r.id}">${PRINT_ICON}</button>
+          <button class="del-btn" data-id="${r.id}" data-key="transferencia">${DEL_ICON}</button>
+        </td>`;
+                    tbody.appendChild(tr);
+                });
+                appendLoadMore('transferencia', arr.length, limit, tbody, 6);
+            }
+
+            /* ================= PESAGEM ================= */
+            const formPesagem = $('#form-pesagem');
+            formPesagem.addEventListener('submit', e => {
+                e.preventDefault();
+                const brinco = $('#p-brinco').value.trim();
+                const rgn = $('#p-rgn').value.trim();
+                const peso = parseFloat($('#p-peso').value);
+                if (!brinco || isNaN(peso)) return;
+
+                const arr = loadData(KEYS.pesagem);
+                const pesagemAnt = arr.find(p => p.brinco === brinco);
+                let msgGmd = "";
+
+                if (pesagemAnt) {
+                    const d1 = new Date();
+                    const d2 = new Date(pesagemAnt.data);
+                    const dias = Math.floor((d1 - d2) / (1000 * 60 * 60 * 24));
+                    if (dias > 0) {
+                        const gmd = (peso - parseFloat(pesagemAnt.peso)) / dias;
+                        msgGmd = ` (GMD: ${gmd > 0 ? '+' : ''}${gmd.toFixed(2)} kg/dia em ${dias} dias)`;
+                    }
+                }
+
+                const registro = { id: uid(), data: new Date().toISOString(), brinco, rgn, peso };
+                arr.unshift(registro);
+                saveData(KEYS.pesagem, arr);
+                enviarParaGoogleSheets('pesagem', registro);
+
+                formPesagem.reset();
+                refreshModule('pesagem');
+                toast('Pesagem registrada!' + msgGmd);
+                $('#p-brinco').focus();
+            });
+
+            function renderPesagemSummary() {
+                const arr = loadData(KEYS.pesagem);
+                $('#pesagem-total').textContent = arr.length;
+                $('#pesagem-badge').textContent = arr.length;
+                const media = arr.length ? (arr.reduce((s, r) => s + parseFloat(r.peso || 0), 0) / arr.length) : 0;
+                $('#pesagem-media').innerHTML = media.toFixed(1) + ' <small>kg</small>';
+                $('#pesagem-ultimo').textContent = arr.length ? fmtDate(arr[0].data) : '—';
+            }
+
+            function renderPesagemTable() {
+                const all = loadData(KEYS.pesagem);
+                const term = tableState.pesagem.search;
+                const arr = term ? all.filter(r => matchesSearch(r.brinco, term) || matchesSearch(r.rgn, term)) : all;
+                const limit = tableState.pesagem.limit;
+                const visible = arr.slice(0, limit);
+                const tbody = $('#tbody-pesagem');
+                tbody.innerHTML = arr.length ? '' : `<tr class="empty-row"><td colspan="5">${term ? 'Nenhum resultado.' : 'Nenhuma pesagem registrada.'}</td></tr>`;
+                visible.forEach(r => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${fmtDate(r.data)}</td><td class="tag">${r.brinco}</td><td class="tag">${r.rgn || '—'}</td><td>${parseFloat(r.peso).toFixed(1)}</td>
+        <td><button class="del-btn" data-id="${r.id}" data-key="pesagem">${DEL_ICON}</button></td>`;
+                    tbody.appendChild(tr);
+                });
+                appendLoadMore('pesagem', arr.length, limit, tbody, 5);
+            }
+
+            /* ================= NASCIMENTOS ================= */
+            const formNasc = $('#form-nascimento');
+            formNasc.addEventListener('submit', e => {
+                e.preventDefault();
+                const bezerro = $('#n-bezerro').value.trim();
+                const mae = $('#n-mae').value.trim();
+                const sexo = $('#n-sexo').value;
+                const peso = $('#n-peso').value ? parseFloat($('#n-peso').value) : null;
+                if (!bezerro || !mae || !sexo) return;
+                const registro = { id: uid(), data: new Date().toISOString(), bezerro, mae, sexo, peso };
+                const arr = loadData(KEYS.nascimentos); arr.unshift(registro); saveData(KEYS.nascimentos, arr);
+                enviarParaGoogleSheets('nascimentos', registro);
+                formNasc.reset();
+                refreshModule('nascimentos');
+                toast('Nascimento registrado.');
+                $('#n-bezerro').focus();
+            });
+
+            const nascMesInput = $('#nasc-filtro-mes');
+            if (nascMesInput) {
+                nascMesInput.value = new Date().toISOString().slice(0, 7);
+                nascMesInput.addEventListener('change', renderNascimentosSummary);
+            }
+
+            function renderNascimentosSummary() {
+                const arr = loadData(KEYS.nascimentos);
+                $('#nasc-total').textContent = arr.length;
+                $('#nascimentos-badge').textContent = arr.length;
+                $('#nasc-matriz').textContent = arr.length ? arr[0].mae : '—';
+
+                const mesSel = $('#nasc-filtro-mes').value;
+                if (mesSel) {
+                    const qtdMes = arr.filter(n => n.data.startsWith(mesSel)).length;
+                    $('#nasc-mes-qtd').textContent = qtdMes;
+                }
+            }
+
+            function renderNascimentosTable() {
+                const all = loadData(KEYS.nascimentos);
+                const term = tableState.nascimentos.search;
+                const arr = term ? all.filter(r => matchesSearch(r.bezerro, term) || matchesSearch(r.mae, term) || matchesSearch(r.sexo, term)) : all;
+                const limit = tableState.nascimentos.limit;
+                const visible = arr.slice(0, limit);
+                const tbody = $('#tbody-nascimentos');
+                tbody.innerHTML = arr.length ? '' : `<tr class="empty-row"><td colspan="6">${term ? 'Nenhum resultado.' : 'Nenum nascimento registrado.'}</td></tr>`;
+                visible.forEach(r => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${fmtDate(r.data)}</td><td class="tag">${r.bezerro}</td><td class="tag">${r.mae}</td><td>${r.sexo}</td><td>${r.peso != null ? r.peso.toFixed(1) : '—'}</td>
+        <td><button class="del-btn" data-id="${r.id}" data-key="nascimentos">${DEL_ICON}</button></td>`;
+                    tbody.appendChild(tr);
+                });
+                appendLoadMore('nascimentos', arr.length, limit, tbody, 6);
+            }
+
+            /* ================= SANIDADE ================= */
+            const formSan = $('#form-sanidade');
+            formSan.addEventListener('submit', e => {
+                e.preventDefault();
+                const rgn = $('#s-rgn').value.trim();
+                const tipo = $('#s-tipo').value;
+                const produto = $('#s-produto').value.trim();
+                if (!rgn || !tipo || !produto) return;
+                const registro = { id: uid(), data: new Date().toISOString(), rgn, tipo, produto };
+                const arr = loadData(KEYS.sanidade); arr.unshift(registro); saveData(KEYS.sanidade, arr);
+                enviarParaGoogleSheets('sanidade', registro);
+                localStorage.setItem('curral_last_lote_sanidade', rgn);
+                formSan.reset();
+                $('#s-rgn').value = rgn;
+                refreshModule('sanidade');
+                toast('Procedimento registrado.');
+                $('#s-produto').focus();
+            });
+
+            function renderSanidadeSummary() {
+                const arr = loadData(KEYS.sanidade);
+                $('#san-total').textContent = arr.length;
+                $('#sanidade-badge').textContent = arr.length;
+                $('#san-tipo').textContent = arr.length ? arr[0].tipo : '—';
+                $('#san-ultimo').textContent = arr.length ? fmtDate(arr[0].data) : '—';
+            }
+
+            function renderSanidadeTable() {
+                const all = loadData(KEYS.sanidade);
+                const term = tableState.sanidade.search;
+                const arr = term ? all.filter(r => matchesSearch(r.rgn, term) || matchesSearch(r.tipo, term) || matchesSearch(r.produto, term)) : all;
+                const limit = tableState.sanidade.limit;
+                const visible = arr.slice(0, limit);
+                const tbody = $('#tbody-sanidade');
+                tbody.innerHTML = arr.length ? '' : `<tr class="empty-row"><td colspan="5">${term ? 'Nenhum resultado.' : 'Nenhum procedimento registrado.'}</td></tr>`;
+                visible.forEach(r => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${fmtDate(r.data)}</td><td class="tag">${r.rgn}</td><td>${r.tipo}</td><td>${r.produto}</td>
+        <td><button class="del-btn" data-id="${r.id}" data-key="sanidade">${DEL_ICON}</button></td>`;
+                    tbody.appendChild(tr);
+                });
+                appendLoadMore('sanidade', arr.length, limit, tbody, 5);
+            }
+
+            /* ================= MANEJO ================= */
+            const manTipoSelect = $('#m-tipo');
+            const manDynamicWrap = $('#man-dynamic-fields');
+
+            function renderManejoFields() {
+                const tipo = manTipoSelect.value;
+                if (tipo === 'Mudança de Pasto/Piquete') {
+                    manDynamicWrap.innerHTML = `
+        <div class="field"><label for="m-origem">Onde (Origem)</label><input type="text" id="m-origem" placeholder="Ex: Piquete 2" required></div>
+        <div class="field"><label for="m-destino">Para onde (Destino)</label><input type="text" id="m-destino" placeholder="Ex: Piquete 5" required></div>`;
+                } else {
+                    manDynamicWrap.innerHTML = `
+        <div class="field" style="grid-column:1/-1;"><label for="m-obs">Observações / Detalhes</label><textarea id="m-obs" rows="2" placeholder="Detalhes da movimentação" required></textarea></div>`;
+                }
+            }
+            manTipoSelect.addEventListener('change', renderManejoFields);
+            renderManejoFields();
+
+            const formManejo = $('#form-manejo');
+            formManejo.addEventListener('submit', e => {
+                e.preventDefault();
+                const rgn = $('#m-rgn').value.trim();
+                const tipo = manTipoSelect.value;
+                if (!rgn || !tipo) return;
+                let detalhes;
+                if (tipo === 'Mudança de Pasto/Piquete') {
+                    const origem = $('#m-origem').value.trim();
+                    const destino = $('#m-destino').value.trim();
+                    if (!origem || !destino) return;
+                    detalhes = `${origem} → ${destino}`;
+                } else {
+                    detalhes = $('#m-obs').value.trim();
+                    if (!detalhes) return;
+                }
+                const registro = { id: uid(), data: new Date().toISOString(), rgn, tipo, detalhes };
+                const arr = loadData(KEYS.manejo); arr.unshift(registro); saveData(KEYS.manejo, arr);
+                enviarParaGoogleSheets('manejo', registro);
+                localStorage.setItem('curral_last_lote_manejo', rgn);
+                formManejo.reset();
+                $('#m-rgn').value = rgn;
+                renderManejoFields();
+                refreshModule('manejo');
+                toast('Movimentação registrada.');
+            });
+
+            function renderManejoSummary() {
+                const arr = loadData(KEYS.manejo);
+                $('#man-total').textContent = arr.length;
+                $('#manejo-badge').textContent = arr.length;
+                $('#man-tipo').textContent = arr.length ? arr[0].tipo : '—';
+                $('#man-ultimo').textContent = arr.length ? fmtDate(arr[0].data) : '—';
+            }
+
+            function renderManejoTable() {
+                const all = loadData(KEYS.manejo);
+                const term = tableState.manejo.search;
+                const arr = term ? all.filter(r => matchesSearch(r.rgn, term) || matchesSearch(r.tipo, term) || matchesSearch(r.detalhes, term)) : all;
+                const limit = tableState.manejo.limit;
+                const visible = arr.slice(0, limit);
+                const tbody = $('#tbody-manejo');
+                tbody.innerHTML = arr.length ? '' : `<tr class="empty-row"><td colspan="5">${term ? 'Nenhum resultado.' : 'Nenhuma movimentação registrada.'}</td></tr>`;
+                visible.forEach(r => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${fmtDate(r.data)}</td><td class="tag">${r.rgn}</td><td>${r.tipo}</td><td>${r.detalhes}</td>
+        <td><button class="del-btn" data-id="${r.id}" data-key="manejo">${DEL_ICON}</button></td>`;
+                    tbody.appendChild(tr);
+                });
+                appendLoadMore('manejo', arr.length, limit, tbody, 5);
+            }
+
+            function appendLoadMore(key, total, limit, tbody, colspan) {
+                if (total <= limit) return;
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = colspan;
+                td.style.textAlign = 'center';
+                td.style.padding = '.9rem';
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-ghost btn-sm';
+                btn.textContent = `Carregar mais (${total - limit} restantes)`;
+                btn.addEventListener('click', () => {
+                    tableState[key].limit += 50;
+                    renderTable(key);
+                });
+                td.appendChild(btn);
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+            }
+
+            const summaryRenderers = { pesagem: renderPesagemSummary, nascimentos: renderNascimentosSummary, sanidade: renderSanidadeSummary, manejo: renderManejoSummary, estoque: renderEstoqueSummary, reproducao: renderReproducaoSummary, transferencia: renderTransferenciaSummary };
+            const tableRenderers = { pesagem: renderPesagemTable, nascimentos: renderNascimentosTable, sanidade: renderSanidadeTable, manejo: renderManejoTable, estoque: renderEstoqueTable, reproducao: renderReproducaoTable, transferencia: renderTransferenciaTable };
+
+            function renderSummary(key) { if (summaryRenderers[key]) summaryRenderers[key](); }
+            function renderTable(key) { if (tableRenderers[key]) tableRenderers[key](); }
+            function isHistoryOpen(key) { return $('#panel-' + key).classList.contains('open'); }
+            function refreshModule(key) {
+                renderSummary(key);
+                if (isHistoryOpen(key)) renderTable(key);
+            }
+
+            document.addEventListener('click', e => {
+                const btnDel = e.target.closest('.del-btn');
+                if (btnDel) {
+                    const key = btnDel.dataset.key, id = btnDel.dataset.id;
+                    const storageKey = KEYS[key];
+                    let arr = loadData(storageKey);
+                    arr = arr.filter(r => r.id !== id);
+                    saveData(storageKey, arr);
+                    refreshModule(key);
+                    toast('Registro excluído.');
+                    return;
+                }
+
+                const btnPrint = e.target.closest('.print-btn');
+                if (btnPrint) {
+                    const id = btnPrint.dataset.id;
+                    const reg = loadData(KEYS.transferencia).find(r => r.id === id);
+                    if (reg) imprimirNota(reg);
+                }
+            });
+
+            function renderAll() {
+                renderPerfil();
+                Object.keys(KEYS).forEach(k => { if (k !== 'perfil') refreshModule(k); });
+                renderDashboard();
+            }
+
+            /* --- BACKUP / RESTORE --- */
+            $('#btn-export-xlsx').addEventListener('click', () => {
+                if (typeof XLSX === 'undefined') {
+                    toast('Sem conexão para carregar a biblioteca do Excel.');
+                    return;
+                }
+                const perfil = [getPerfil()];
+                const estoque = loadData(KEYS.estoque).map(r => ({
+                    'Data Atualização': fmtDate(r.data), 'Brinco/RGN': r.brinco, 'Categoria': r.categoria, 'Pasto': r.pasto || '', 'Peso (kg)': r.peso || '', 'Status': r.status
+                }));
+                const reproducao = loadData(KEYS.reproducao).map(r => ({
+                    'Data': fmtDate(r.data), 'Matriz': r.matriz, 'Procedimento': r.tipo, 'Touro/Sêmen/Doadora': r.touro || '', 'Técnico': r.inseminador || '', 'Obs/DG': r.obs || ''
+                }));
+                const transferencias = loadData(KEYS.transferencia).map(r => ({
+                    'Data': fmtDate(r.data), 'Tipo': r.tipo, 'Origem': r.origem, 'Destino': r.destino, 'Qtd': r.qtd, 'Categoria': r.categoria, 'Motorista': r.motorista || '', 'Placa': r.placa || '', 'Obs': r.brincos || ''
+                }));
+                const pesagens = loadData(KEYS.pesagem).map(r => ({
+                    'Data': fmtDate(r.data), 'Brinco': r.brinco, 'RGN': r.rgn || '', 'Peso (kg)': parseFloat(r.peso)
+                }));
+                const nascimentos = loadData(KEYS.nascimentos).map(r => ({
+                    'Data': fmtDate(r.data), 'Bezerro': r.bezerro, 'Matriz': r.mae, 'Sexo': r.sexo, 'Peso ao Nascer (kg)': r.peso != null ? r.peso : ''
+                }));
+                const sanidade = loadData(KEYS.sanidade).map(r => ({
+                    'Data': fmtDate(r.data), 'RGN/Lote': r.rgn, 'Procedimento': r.tipo, 'Produto/Dosagem': r.produto
+                }));
+                const manejo = loadData(KEYS.manejo).map(r => ({
+                    'Data': fmtDate(r.data), 'RGN/Lote': r.rgn, 'Tipo': r.tipo, 'Detalhes': r.detalhes
+                }));
+
+                const wb = XLSX.utils.book_new();
+                const addSheet = (data, name, emptyCols) => {
+                    const sheet = data.length ? XLSX.utils.json_to_sheet(data) : XLSX.utils.aoa_to_sheet([emptyCols]);
+                    XLSX.utils.book_append_sheet(wb, sheet, name);
+                };
+                addSheet(perfil, 'Perfil da Fazenda', ['nome', 'proprietario', 'documento', 'ie', 'telefone', 'cidade']);
+                addSheet(estoque, 'Estoque de Animais', ['Data Atualização', 'Brinco/RGN', 'Categoria', 'Pasto', 'Peso (kg)', 'Status']);
+                addSheet(reproducao, 'Reprodução', ['Data', 'Matriz', 'Procedimento', 'Touro/Sêmen/Doadora', 'Técnico', 'Obs/DG']);
+                addSheet(transferencias, 'Transferências', ['Data', 'Tipo', 'Origem', 'Destino', 'Qtd', 'Categoria', 'Motorista', 'Placa', 'Obs']);
+                addSheet(pesagens, 'Pesagem', ['Data', 'Brinco', 'RGN', 'Peso (kg)']);
+                addSheet(nascimentos, 'Nascimentos', ['Data', 'Bezerro', 'Matriz', 'Sexo', 'Peso ao Nascer (kg)']);
+                addSheet(sanidade, 'Sanidade', ['Data', 'RGN/Lote', 'Procedimento', 'Produto/Dosagem']);
+                addSheet(manejo, 'Manejo', ['Data', 'RGN/Lote', 'Tipo', 'Detalhes']);
+
+                XLSX.writeFile(wb, `olb-digital-${new Date().toISOString().slice(0, 10)}.xlsx`);
+                toast('Excel exportado.');
+            });
+
+            $('#btn-export').addEventListener('click', () => {
+                const backup = {
+                    exportado_em: new Date().toISOString(),
+                    perfil: getPerfil(),
+                    estoque: loadData(KEYS.estoque),
+                    reproducao: loadData(KEYS.reproducao),
+                    transferencias: loadData(KEYS.transferencia),
+                    pesagens: loadData(KEYS.pesagem),
+                    nascimentos: loadData(KEYS.nascimentos),
+                    sanidade: loadData(KEYS.sanidade),
+                    manejo: loadData(KEYS.manejo)
+                };
+                const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `olb-digital-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                toast('Backup exportado.');
+            });
+
+            $('#btn-import').addEventListener('click', () => $('#file-import').click());
+            $('#file-import').addEventListener('change', e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (data.perfil) localStorage.setItem(KEYS.perfil, JSON.stringify(data.perfil));
+                        if (data.estoque) saveData(KEYS.estoque, data.estoque);
+                        if (data.reproducao) saveData(KEYS.reproducao, data.reproducao);
+                        if (data.transferencias) saveData(KEYS.transferencia, data.transferencias);
+                        if (data.pesagens) saveData(KEYS.pesagem, data.pesagens);
+                        if (data.nascimentos) saveData(KEYS.nascimentos, data.nascimentos);
+                        if (data.sanidade) saveData(KEYS.sanidade, data.sanidade);
+                        if (data.manejo) saveData(KEYS.manejo, data.manejo);
+                        renderAll();
+                        toast('Backup importado com sucesso.');
+                    } catch (err) {
+                        toast('Arquivo inválido.');
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            });
+
+            /* --- CONFIG SHEETS --- */
+            $('#cfg-url').value = localStorage.getItem('curral_config_sheets_url') || '';
+            $('#btn-save-cfg').addEventListener('click', () => {
+                const url = $('#cfg-url').value.trim();
+                if (url) localStorage.setItem('curral_config_sheets_url', url);
+                else localStorage.removeItem('curral_config_sheets_url');
+                toast('Configuração salva.');
+            });
+
+            ['pesagem', 'nascimentos', 'sanidade', 'manejo', 'estoque', 'reproducao', 'transferencia'].forEach(key => {
+                const input = $('#search-' + key);
+                if (!input) return;
+                input.addEventListener('input', () => {
+                    tableState[key].search = input.value.trim().toLowerCase();
+                    tableState[key].limit = 50;
+                    renderTable(key);
+                });
+            });
+
+            /* --- INICIALIZAÇÃO --- */
+            $('#s-rgn').value = localStorage.getItem('curral_last_lote_sanidade') || '';
+            $('#m-rgn').value = localStorage.getItem('curral_last_lote_manejo') || '';
+            renderAll();
+            checkAuth();
+        })();
+    </script>
+</body>
+
+</html>
